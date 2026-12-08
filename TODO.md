@@ -41,6 +41,8 @@ The figures are from running bazelex over the
     consider an `implicit` column so queries don't need to filter on
     name prefixes.
 
+-   Add support for Buck2 build grahs.
+
 ## Datalog page
 
 -   **Mangle moved.** The `github.com/google/mangle` module path is frozen at
