@@ -109,20 +109,24 @@ component one layer past everything that depends on it. `by=scc&pkg=...` takes a
 package and centers on its component. The page links between the two quotients,
 so a package with a cycle in its neighborhood can be read either way.
 
-`by=top` draws a third quotient, meant for workspaces too large to draw by
-package: the package graph collapsed by top-level package, so each node is a
-package or a group of packages under one path prefix. A node's label carries how
-many packages the group holds (`tensorflow (832)`, `buildifier (5)`), and an edge
-is drawn thicker the more rule-to-rule dependencies it stands for, with the count
-on hover. A group is marked with a double border and links to a drawing with its
-immediate subpackages split out; an open group is filled and links back to the
-collapsed one. The open prefixes are listed above the drawing, each with a "&times;"
-that closes it again and merges its subpackages into the group above. It is the
-package path that ties a prefix to its packages, so the top level of TensorFlow's
-1,000 packages is a handful of nodes that drill down one directory level at a
-time. This quotient has no rows of its own in the database: it is the package
-graph collapsed by whatever prefixes the URL names, recomputed per request. At
-most 60 groups are drawn, the deepest dropped first.
+`by=top` draws a third quotient, meant for workspaces too large to
+draw by package: [the package graph collapsed by top-level
+package](https://github.com/vnasardinov/bazelex/blob/817392d52a6c766dcdd44728e4cc21e10ea64a36/Cline-2026-12-08-tensorflow-drill-down-by-package.png),
+so each node is a package or a group of packages under one path
+prefix. A node's label carries how many packages the group holds
+(`tensorflow (832)`, `buildifier (5)`), and an edge is drawn thicker
+the more rule-to-rule dependencies it stands for, with the count on
+hover. A group is marked with a double border and links to a drawing
+with its immediate subpackages split out; an open group is filled and
+links back to the collapsed one. The open prefixes are listed above
+the drawing, each with a "&times;" that closes it again and merges its
+subpackages into the group above. It is the package path that ties a
+prefix to its packages, so the top level of TensorFlow's 1,000
+packages is a handful of nodes that drill down one directory level at
+a time. This quotient has no rows of its own in the database: it is
+the package graph collapsed by whatever prefixes the URL names,
+recomputed per request. At most 60 groups are drawn, the deepest
+dropped first.
 
 A third page, `/datalog`, runs a [Mangle](https://github.com/google/mangle)
 (Datalog) program over the same graph. On first use it translates the database
