@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "graph.go",
         "partition.go",
+        "prefix.go",
         "scc.go",
     ],
     importpath = "github.com/vnasardinov/bazelex/internal/quotient",
@@ -13,6 +14,9 @@ go_library(
 
 go_test(
     name = "quotient_test",
-    srcs = ["quotient_test.go"],
+    srcs = [
+        "prefix_test.go",
+        "quotient_test.go",
+    ],
     embed = [":quotient"],
 )

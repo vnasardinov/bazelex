@@ -274,7 +274,12 @@ A few design choices matter as much as the partition:
 -   **Support drill-down.** The most useful tool lets you expand one
     node of the quotient into its members while keeping everything else
     collapsed, which is a partial quotient. Combined with multiple
-    partitions, you can switch lenses on the same graph.
+    partitions, you can switch lenses on the same graph. The top-level
+    package view (`/graph?by=top`) is this for the package partition,
+    one path segment at a time: `quotient.Expanded` collapses the
+    package graph by the prefixes the reader has opened, and the page
+    lists them so each can be closed again, merging its subpackages
+    back into the group above.
 -   **Compare two quotients.** Overlaying the team quotient on the
     package quotient, for example, shows where ownership and structure
     disagree.

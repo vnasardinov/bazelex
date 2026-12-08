@@ -23,13 +23,13 @@ differ, re-check that file's entries.
 | --- | --- | --- |
 | `internal/ui/server.go` | `6c05bb2254577de59f3ba2d488e84799ab730a3e` | `42a7a9d32b6984cec9197c8861ffaabf4def6161` |
 | `internal/ui/queries.go` | `c6e692ba9d2563849a647537baad64d23546010d` | `16eaa368c949e198490499e28ece6c0b47ff9ada` |
-| `internal/ui/graph.go` | `1f7655703e4a136fdecee00250189dee096af309` | `81c3181bd3918bb78a1967d535d303188dd1faa4` |
+| `internal/ui/graph.go` | `1f7655703e4a136fdecee00250189dee096af309` | `cf67a59733a10d3c15bd20d4616cba4200ce50b4` |
 | `internal/ui/datalog.go` | `34d6059fba80cdfdfcc263927f8d3ac2008dfacb` | `34d6059fba80cdfdfcc263927f8d3ac2008dfacb` |
-| `internal/ui/index.html` | `ca4427e7571d0dc1a745c74706f5f64a86a5c1ad` | `ca4427e7571d0dc1a745c74706f5f64a86a5c1ad` |
-| `internal/ui/graph.html` | `46be89c263cc726cd60fe9a8ff8074f268969758` | `f91ca0d454c5c64d231b3d4d66c830e6b2b35657` |
+| `internal/ui/index.html` | `ca4427e7571d0dc1a745c74706f5f64a86a5c1ad` | `b7dda24ad025d53db1e8dfddde5c2c5f1b115c13` |
+| `internal/ui/graph.html` | `46be89c263cc726cd60fe9a8ff8074f268969758` | `c497079dbc6af27b58cd4e7f6f5e6a7b1444b4ca` |
 | `internal/ui/datalog.html` | `bc84c4dc71de8529d56a423a133286b71a7a891d` | `bc84c4dc71de8529d56a423a133286b71a7a891d` |
 | `internal/ui/server_test.go` | `d16a4c05e7cbd2365eef75a1bfacb7a1a550b51e` | `44c2a9f0f4719571f14d824b9143e0ec6b41e863` |
-| `internal/ui/graph_test.go` | `e9788fa805af21975260fe5090fc594bf846fbb6` | `16364dfc715df411cfd9794c09beea2095432284` |
+| `internal/ui/graph_test.go` | `e9788fa805af21975260fe5090fc594bf846fbb6` | `65c571508dd4e628da3f60f0b1211b29063911fc` |
 | `internal/ui/datalog_test.go` | `aef9cb5245f6da956f1221fd9505c18ecefc40d6` | `aef9cb5245f6da956f1221fd9505c18ecefc40d6` |
 
 The scan ran at commit `d51a00cfcc38d02a5dbe7eec53f0ba5775166190`. A "now" hash
@@ -38,7 +38,9 @@ line numbers are current for it. `graph_test.go` was re-checked after its
 fixtures grew the quotient tables the engine reads back, which shifted the three
 entries below. `graph.go`, `graph.html`, `graph_test.go` and `server.go` were
 re-checked again when `/graph?by=scc` was added, which moved the `graph.go` and
-`graph_test.go` lines.
+`graph_test.go` lines. `graph.go`, `graph.html`, `index.html` and `graph_test.go`
+were re-checked once more when `/graph?by=top` was added, which moved the
+`graph.go` lines.
 
 ## Beacon candidates
 
@@ -47,12 +49,12 @@ what is left to know.
 
 ## Checked, not a candidate
 
--   `graph.go:67` — `in := map[string]bool{}` as a set is the codebase's idiom
+-   `graph.go:74` — `in := map[string]bool{}` as a set is the codebase's idiom
     (`internal/graphdb/load.go:186`, `internal/quotient/graph.go:22,125,170`,
     `internal/quotient/scc.go:34`), so it is the pattern a reader can rely on, not
     a one-off.
 
--   `graph.go:307` — the page asks whether a package exists and reads false for a
+-   `graph.go:444` — the page asks whether a package exists and reads false for a
     package that is a node with no cross-package edge. That is what
     `nothingToDrawError` documents and its message states ("has no dependencies on
     or from other packages"), and `graph_test.go:56` asserts it, so it is
@@ -64,8 +66,8 @@ what is left to know.
     variables, and `views`' doc comment (server.go:152-157) states the two-phase
     scheduling, so there is no stale-capture trap to flag.
 
--   `graph.go:240-266` (`drawingCache`) — eviction is insertion order, not
-    least-recently-used, and `get` (graph.go:246-250) deliberately does not
+-   `graph.go:374-400` (`drawingCache`) — eviction is insertion order, not
+    least-recently-used, and `get` (graph.go:380-384) deliberately does not
     refresh the order. The type comment says "evicting the oldest first" and
     `TestDrawingCache` (graph_test.go:193-202) asserts it, so the FIFO policy is
     intended rather than an accidental non-LRU.

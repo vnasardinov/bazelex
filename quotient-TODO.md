@@ -22,16 +22,17 @@ hashes differ, re-check that file's entries.
 | `internal/quotient/partition.go` | `c218903cbfa3c61325e0b917ecd86c8446168e56` | `75fc96c167e7325b0256f01e9cd18aa1091dc506` |
 | `internal/quotient/scc.go` | `2a3fa70488ab2ffb5530387fca5b030392eb30ec` | `c41601982da9b186a83b246fcfc5d5e27d98e440` |
 | `internal/quotient/quotient_test.go` | `55ba946cf213b6205f27d282ba6d70b3a5fcae9b` | `a0b8e0797631303c6a34a8d6acde848c3a40f750` |
-| `internal/ui/graph.go` | `3d6798a686f3e8d0cccf08ad1b4273ef3c8dd61d` | `81c3181bd3918bb78a1967d535d303188dd1faa4` |
-| `internal/ui/graph_test.go` | `e9788fa805af21975260fe5090fc594bf846fbb6` | `16364dfc715df411cfd9794c09beea2095432284` |
+| `internal/ui/graph.go` | `3d6798a686f3e8d0cccf08ad1b4273ef3c8dd61d` | `cf67a59733a10d3c15bd20d4616cba4200ce50b4` |
+| `internal/ui/graph_test.go` | `e9788fa805af21975260fe5090fc594bf846fbb6` | `65c571508dd4e628da3f60f0b1211b29063911fc` |
 
 `internal/ui/graph_test.go` has moved since the scan: its fixtures grew the
 quotient tables the engine reads back, which shifted the entry below. Everything
 else has moved as its candidates landed, but those moves were renames and
 same-line edits, so the recorded line numbers still hold; the `Layers` work
 moved `partition.go` and `quotient_test.go`, and `/graph?by=scc` moved
-`internal/ui/graph.go`. Re-check a file's entries if its hash has changed since
-this table was written.
+`internal/ui/graph.go`; `/graph?by=top` then moved `internal/ui/graph.go` and
+`internal/ui/graph_test.go` again. Re-check a file's entries if its hash has
+changed since this table was written.
 `internal/engine/` is anchored in `engine-TODO.md`, whose scan took over those
 rows; `internal/ui/` as a whole is anchored in `ui-TODO.md`.
 
@@ -43,7 +44,7 @@ The sections below record what is left to know.
 
 ## Checked, not a candidate
 
--   `internal/ui/graph.go:307` — the page asks whether a package exists and
+-   `internal/ui/graph.go:444` — the page asks whether a package exists and
     reads false for a package that is a node with no cross-package edge. That is
     what `nothingToDrawError` documents and its message states ("has no
     dependencies on or from other packages"), and `internal/ui/graph_test.go:56`

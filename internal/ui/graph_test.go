@@ -239,6 +239,117 @@ func TestDrawingIsCached(t *testing.T) {
 	}
 }
 
+// topDB returns a database whose packages are a, a/x, a/x/y and b: a/x/y
+// depends on b and a/x depends on a/x/y, so a is a group of three packages and
+// a/x one of two. Its quotient tables are the package rows bazelex writes, which
+// the top-level drawing reads back.
+func topDB(t *testing.T) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "g.sqlite")
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		graphdb.Schema,
+		`INSERT INTO target(id,label,kind,package,name) VALUES
+		  (1,'//a:r','rule','a','r'),(2,'//a/x:r','rule','a/x','r'),
+		  (3,'//a/x/y:r','rule','a/x/y','r'),(4,'//b:r','rule','b','r')`,
+		`INSERT INTO edge VALUES (2,'//a/x/y:r',3,'deps',0,0),(3,'//b:r',4,'deps',0,0)`,
+		// a/x/y -> b crosses top levels; a/x -> a/x/y stays within a.
+		`INSERT INTO qnode(quotient,node) VALUES
+		  ('package','a'),('package','a/x'),('package','a/x/y'),('package','b')`,
+		`INSERT INTO qedge(quotient,from_node,to_node,weight) VALUES
+		  ('package','a/x','a/x/y',1),('package','a/x/y','b',1)`,
+	} {
+		if _, err := db.Exec(s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db.Close()
+	return path
+}
+
+func TestGraphTopPage(t *testing.T) {
+	body := get(t, topDB(t), "/graph?by=top")
+	for _, want := range []string{
+		"Top-level package graph",
+		"2 groups",
+		`href="graph?by=top&amp;expand=a"`, // the a group links to its expansion
+		`href="graph.dot?by=top"`,
+		"<svg",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page missing %q", want)
+		}
+	}
+}
+
+func TestGraphTopDOT(t *testing.T) {
+	path := topDB(t)
+	dot := get(t, path, "/graph.dot?by=top")
+	for _, want := range []string{`label="a (3)"`, `"a" -> "b"`, "peripheries=2"} {
+		if !strings.Contains(dot, want) {
+			t.Errorf("collapsed DOT missing %q:\n%s", want, dot)
+		}
+	}
+	if strings.Contains(dot, `"a/x"`) {
+		t.Errorf("a/x should be collapsed under a:\n%s", dot)
+	}
+	// Opening a splits its group into a/x (still a group of two) and the rest.
+	dot = get(t, path, "/graph.dot?by=top&expand=a")
+	for _, want := range []string{`label="a/x (2)"`, `"a/x" -> "b"`} {
+		if !strings.Contains(dot, want) {
+			t.Errorf("opened DOT missing %q:\n%s", want, dot)
+		}
+	}
+	// Opening a/x splits it again, all the way down to the packages.
+	dot = get(t, path, "/graph.dot?by=top&expand=a&expand=a%2Fx")
+	for _, want := range []string{`"a/x" -> "a/x/y"`, `"a/x/y" -> "b"`} {
+		if !strings.Contains(dot, want) {
+			t.Errorf("fully opened DOT missing %q:\n%s", want, dot)
+		}
+	}
+	if strings.Contains(dot, "peripheries=2") {
+		t.Errorf("nothing should be left to open:\n%s", dot)
+	}
+}
+
+func TestGraphTopCrumbs(t *testing.T) {
+	body := get(t, topDB(t), "/graph?by=top&expand=a&expand=a%2Fx")
+	for _, want := range []string{
+		"Open:",
+		`href="graph?by=top"`,              // "top" closes everything
+		`href="graph?by=top&amp;expand=a"`, // closing a/x leaves a open
+		"&times;",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("crumbs missing %q", want)
+		}
+	}
+}
+
+func TestGraphTopDownloads(t *testing.T) {
+	db, err := sql.Open("sqlite", "file:"+topDB(t)+"?mode=ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	h := newTestServer(t, db, "g.sqlite", 20, 5)
+	for _, c := range []struct {
+		url, disposition, body string
+	}{
+		{"/graph.dot?by=top", "attachment; filename=graph-top.dot", "digraph"},
+		{"/graph.svg?by=top", "attachment; filename=graph-top.svg", "<svg"},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", c.url, nil))
+		if w.Code != 200 || w.Header().Get("Content-Disposition") != c.disposition || !strings.Contains(w.Body.String(), c.body) {
+			t.Errorf("%s: status %d, %v, body %.40q", c.url, w.Code, w.Header(), w.Body.String())
+		}
+	}
+}
+
 func TestCycleQueryLinksToGraph(t *testing.T) {
 	var v queryView
 	v.GraphColumn = "comp"

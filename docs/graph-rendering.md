@@ -34,6 +34,15 @@ Things to know:
   the drawn neighborhood's keeps a component's layer the same from every
   viewpoint, and no edge can join two nodes of one group, so the layering holds
   for the subgraph too.
+* The top-level graph (`/graph?by=top`) is not layered: it is a partial quotient
+  whose nodes the reader opens one path segment at a time, so it can be cyclic
+  and has no natural rank. It draws the whole frontier rather than a
+  neighborhood, because a frontier of groups is the picture, and it needs no
+  `pkg`. It is capped at the same 60 nodes as the others, dropping the deepest
+  groups first, since expanding many prefixes accumulates nodes and Graphviz's
+  layout still grows with the edges. Because the cap is on nodes and the useful
+  picture is small (TensorFlow's top level is four groups, its next level
+  fourteen), the cap is a backstop rather than a routine limit.
 
 ## Alternatives not taken
 
